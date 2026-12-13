@@ -1,0 +1,26 @@
+# Build artifacts
+/build/
+/build-*/
+/_bin/
+*.pyc
+__pycache__/
+.pytest_cache/
+*.egg-info/
+.cache/
+
+# Visual Studio / CMake / IDE
+.vs/
+.vscode/
+*.user
+*.suo
+*.sln
+*.vcxproj*
+CMakeUserPresets.json
+
+# OS & temp files
+.DS_Store
+Thumbs.db
+*.tmp
+*.log
+*.spv.cache
+*.npy

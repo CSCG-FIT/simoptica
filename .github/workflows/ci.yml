@@ -1,0 +1,79 @@
+name: SimOptica CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  python-and-hygiene:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Python test dependencies
+        run: python -m pip install --upgrade pip pytest numpy pillow
+      - name: Verify Python syntax and mock service tests (CPU)
+        env:
+          PYTHONPATH: python
+        run: |
+          python -m compileall -q python examples tests scripts
+          pytest -v tests/test_m2_service.py -k "not real_gpu"
+      - name: Verify SPDX headers and third-party checksums
+        run: |
+          python - <<'PY'
+          import hashlib, subprocess
+          from pathlib import Path
+
+          root = Path(".")
+          files = subprocess.check_output(["git", "ls-files"], text=True).splitlines()
+          missing = []
+          for f in files:
+              if f.startswith(("third_party/", "reports/")):
+                  continue
+              p = root / f
+              if p.suffix.lower() in {".hpp", ".h", ".cpp", ".c", ".slang", ".py", ".sh", ".ps1"} or p.name == "CMakeLists.txt":
+                  head = p.read_text(encoding="utf-8", errors="replace")[:512]
+                  if "SPDX-License-Identifier: Apache-2.0" not in head:
+                      missing.append(f)
+          assert not missing, f"Missing SPDX headers: {missing}"
+          print("SPDX check passed.")
+
+          # Verify vendored third_party/ SHA-256 digests against third_party/VERSIONS.md
+          import re
+          versions_text = (root / "third_party/VERSIONS.md").read_text(encoding="utf-8")
+          checked = 0
+          for line in versions_text.splitlines():
+              if not line.startswith("|") or "SHA-256" in line or "---" in line:
+                  continue
+              cols = [c.strip() for c in line.strip("|").split("|")]
+              if len(cols) < 5:
+                  continue
+              file_col, sha_col = cols[3], cols[4]
+              if "glm/SHA256SUMS.txt" in file_col:
+                  m = re.search(r"Manifest\s+`([0-9A-Fa-f]{64})`", sha_col)
+                  assert m, "Missing GLM manifest digest in third_party/VERSIONS.md"
+                  manifest = root / "third_party/glm/SHA256SUMS.txt"
+                  actual = hashlib.sha256(manifest.read_bytes()).hexdigest().upper()
+                  assert actual == m.group(1).upper(), f"GLM manifest mismatch: {actual} != {m.group(1)}"
+                  for mline in manifest.read_text(encoding="utf-8").splitlines():
+                      if not mline.strip():
+                          continue
+                      expected_hash, rel_glm = mline.split(None, 1)
+                      glm_file = root / "third_party/glm" / rel_glm.strip()
+                      got = hashlib.sha256(glm_file.read_bytes()).hexdigest().upper()
+                      assert got == expected_hash.upper(), f"GLM checksum mismatch for {rel_glm}"
+                      checked += 1
+                  continue
+              rel_files = re.findall(r"`([^`]+)`", file_col)
+              digests = re.findall(r"`([0-9A-Fa-f]{64})`", sha_col)
+              assert len(rel_files) == len(digests), f"File/digest count mismatch: {line}"
+              for rf, exp in zip(rel_files, digests):
+                  got = hashlib.sha256((root / "third_party" / rf).read_bytes()).hexdigest().upper()
+                  assert got == exp.upper(), f"Checksum mismatch for third_party/{rf}: {got} != {exp}"
+                  checked += 1
+          assert checked >= 440, f"Unexpectedly few verified files: {checked}"
+          print(f"Third-party SHA-256 check passed ({checked} files verified).")
+          PY

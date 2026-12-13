@@ -1,0 +1,63 @@
+site_name: SimOptica
+site_description: Clean-room, headless-first, multi-view Vulkan 1.4 PBR path tracer for embodied AI simulation
+repo_url: https://github.com/CSCG-FIT/simoptica
+repo_name: CSCG-FIT/simoptica
+
+theme:
+  name: material
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      accent: blue
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      accent: light blue
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  features:
+    - navigation.instant
+    - navigation.top
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+  icon:
+    logo: material/cube-scan
+    repo: fontawesome/brands/github
+
+plugins:
+  - search
+
+copyright: Copyright &copy; 2026 CSCG-FIT. Apache License 2.0.
+
+markdown_extensions:
+  - admonition
+  - pymdownx.details
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.tabbed:
+      alternate_style: true
+  - tables
+  - attr_list
+  - md_in_html
+  - toc:
+      permalink: true
+
+nav:
+  - Home: index.md
+  - Getting Started: getting-started.md
+  - Python API: python-api.md
+  - Rendering Pipeline: rendering-pipeline.md
+  - Resident Service: renderer-service.md
+  - Configuration & Build: configuration.md

@@ -1,0 +1,107 @@
+SimOptica
+Copyright 2026 CSCG-FIT
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+================================================================================
+1. Shader Tone-Mapping Reference Attributions (shaders/simoptica_common.slang)
+================================================================================
+
+1. Khronos PBR Neutral Tone Mapper (`tonemap_khronos_pbr_neutral`)
+   - Upstream: https://github.com/KhronosGroup/ToneMapping (PBR_Neutral/pbrNeutral.glsl)
+   - Copyright 2024 The Khronos Group Inc.
+   - License: Apache License, Version 2.0
+   - Modifications: Ported to Slang with explicit output clamping in [0, 1].
+
+2. Minimal AgX Tone Mapper (`tonemap_agx`)
+   - Upstream: https://iolite-engine.com/blog_posts/minimal_agx_implementation
+   - Copyright (c) 2024 Missing Deadlines (Benjamin Wrensch)
+   - License: MIT License (full notice reproduced below)
+   - Modifications: Ported from GLSL to Slang (inset matrix, 6th-order default
+     contrast approximation, outset matrix, and display linearization) with
+     explicit [0, 1] output clamping.
+
+   MIT License (Minimal AgX):
+   Permission is hereby granted, free of charge, to any person obtaining a copy
+   of this software and associated documentation files (the "Software"), to deal
+   in the Software without restriction, including without limitation the rights
+   to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+   copies of the Software, and to permit persons to whom the Software is
+   furnished to do so, subject to the following conditions:
+
+   The above copyright notice and this permission notice shall be included in
+   all copies or substantial portions of the Software.
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+   AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+   LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+   OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+   SOFTWARE.
+
+3. ACES Filmic Tone Mapping Curve Approximation (`tonemap_aces`)
+   - Upstream: https://knarkowicz.wordpress.com/2016/01/06/aces-filmic-tone-mapping-curve/
+   - Author: Krzysztof Narkowicz (2016)
+   - License: CC0 1.0 Public Domain (dual-licensed CC0 / MIT; used under CC0).
+
+================================================================================
+2. Vendored Third-Party Libraries (third_party/)
+================================================================================
+
+This repository bundles the following unmodified third-party open-source
+header-only / single-file libraries under `third_party/` (exact SHA-256 digests
+are recorded in `third_party/VERSIONS.md`):
+
+1. volk (vulkan-sdk-1.4.304.0)
+   - Upstream: https://github.com/zeux/volk
+   - License: MIT License (see third_party/volk/LICENSE.md)
+
+2. Vulkan Memory Allocator (VMA v3.2.1)
+   - Upstream: https://github.com/GPUOpen-LibrariesAndSDKs/VulkanMemoryAllocator
+   - License: MIT License (see third_party/vma/LICENSE.txt)
+
+3. OpenGL Mathematics (GLM 1.0.1)
+   - Upstream: https://github.com/g-truc/glm
+   - License: The Happy Bunny License or MIT License (used under MIT; see
+     third_party/glm/LICENSE.txt)
+   - Embedded upstream notice preserved in source:
+     * SunPro / Sun Microsystems ULP math routines in
+       `third_party/glm/glm/ext/scalar_ulp.inl` (permissive Sun notice).
+
+4. tinygltf (v2.9.5)
+   - Upstream: https://github.com/syoyo/tinygltf
+   - License: MIT License (see third_party/tinygltf/LICENSE)
+   - Embedded upstream notices preserved in `third_party/tinygltf/tiny_gltf.h`:
+     * Base64 encode/decode by René Nyffenegger (zlib-style permissive license).
+     * URI decoder adapted from dlib (Boost Software License 1.0).
+
+5. JSON for Modern C++ (nlohmann/json v3.11.3)
+   - Upstream: https://github.com/nlohmann/json
+   - License: MIT License (see third_party/nlohmann/LICENSE.MIT)
+   - Embedded upstream notices preserved in `third_party/nlohmann/json.hpp`:
+     * Hedley compatibility macros by Evan Nemerson (CC0 1.0 Public Domain).
+     * String/hash helpers referencing Abseil (Apache License 2.0).
+     * UTF-8 DFA decoder by Bjoern Hoehrmann (MIT License).
+     * Grisu2 floating-point formatting by Florian Loitsch (MIT License).
+
+6. stb (stb_image.h, stb_image_write.h, commit 5c205738c191bcb0abc65c4febfa9bd25ff35234)
+   - Upstream: https://github.com/nothings/stb
+   - License: MIT License or Unlicense / Public Domain (see third_party/stb/LICENSE)
+
+================================================================================
+3. Optional External Build & Runtime Dependencies (not distributed in source)
+================================================================================
+
+- Vulkan Headers & Loader (Apache-2.0)
+- Slang Shader Compiler (Apache-2.0 with LLVM Exception; Copyright (c) The Slang
+  Authors / NVIDIA Corporation; https://github.com/shader-slang/slang/blob/master/LICENSE)
+- pybind11 (BSD-3-Clause; Copyright (c) 2016 Wenzel Jakob <wenzel.jakob@epfl.ch>,
+  All rights reserved. Redistribution and use in source and binary forms, with
+  or without modification, are permitted provided that the conditions of the
+  BSD-3-Clause license in https://github.com/pybind/pybind11/blob/master/LICENSE
+  are met. THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+  "AS IS" WITHOUT WARRANTY OF ANY KIND.)
+- NVIDIA DLSS-RR / NGX SDK (optional, proprietary NVIDIA SDK license; enabled
+  only when built with -DENABLE_DLSS=ON and supplied externally via DLSS_SDK_DIR)
+- NVIDIA CUDA Toolkit (optional, NVIDIA CUDA EULA; enabled via -DENABLE_CUDA_INTEROP=ON)
